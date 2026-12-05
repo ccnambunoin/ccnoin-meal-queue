@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>행사 식사 입장 순번</title>
+<title>순번 안내판</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap">
@@ -116,17 +116,17 @@ input[type=number],input[type=text],input[type=password]{border:1px solid var(--
 </head>
 <body>
 
-<section id="board" aria-live="polite">
+<section id="board">
   <div class="b-top">
-    <span class="org">춘천남부노인복지관 · 식사 안내</span>
+    <span class="org" id="bOrg">춘천남부노인복지관 · 식사 안내</span>
     <span class="clock" id="clock">--:--</span>
   </div>
   <div class="b-main">
-    <div class="b-label">실시간 입장번호</div>
-    <div class="b-num" id="bNum">—<small>번</small></div>
+    <div class="b-label" id="bTitle">실시간 입장번호</div>
+    <div class="b-num" id="bNum" aria-live="polite" aria-atomic="true">—<small>번</small></div>
     <div class="b-sub" id="bSub" hidden>순번 정보를 불러오는 중입니다</div>
     <div class="b-next" id="bNextWrap" hidden>
-      <div class="b-next-head"><span class="b-next-tag">다음 순서</span><span class="b-next-where">3층에서 기다려 주세요</span></div>
+      <div class="b-next-head"><span class="b-next-tag" id="bNextTag">다음 순서</span><span class="b-next-where" id="bNextWhere">3층에서 기다려 주세요</span></div>
       <div class="b-next-list" id="bNext"></div>
     </div>
     <div class="b-msg" id="bMsg"></div>
@@ -139,8 +139,8 @@ input[type=number],input[type=text],input[type=password]{border:1px solid var(--
 
 <main id="admin" hidden>
   <div>
-    <h1>식사 입장 순번 관리</h1>
-    <p class="hint">여기서 번호를 바꾸면 안내 화면을 띄운 모든 모니터가 바로 같이 바뀝니다. 식당 좌석 약 400석 기준으로 자리가 나는 만큼 번호를 올려 주세요.</p>
+    <h1>순번 안내판 관리</h1>
+    <p class="hint">여기서 번호를 바꾸면 안내 화면을 띄운 모든 모니터가 바로 같이 바뀝니다. 경로식당 입장, 접수 창구, 상담 대기처럼 순서대로 부르는 곳이면 어디든 쓸 수 있어요. 맨 아래 ‘화면 문구’에서 제목만 바꾸면 됩니다.</p>
   </div>
 
   <form class="card" id="login">
@@ -157,13 +157,13 @@ input[type=number],input[type=text],input[type=password]{border:1px solid var(--
       <h2>현재 호출</h2>
       <button type="button" class="pad" id="pad" aria-label="현재 번호. 왼쪽 클릭하면 1 올리고, 오른쪽 클릭하면 1 내립니다">
         <span class="pad-num" id="aNum">—</span>
-        <span class="pad-unit">번 호출 중</span>
+        <span class="pad-unit" id="aUnit">번 호출 중</span>
         <span class="pad-call" id="aCall"></span>
         <span class="pad-hint"><b>왼쪽 클릭 +1</b> · <b>오른쪽 클릭 −1</b><br>휴대폰: 짧게 누르면 +1 · 길게 누르면 −1 · 키보드 ↑↓</span>
       </button>
       <div class="now"><span class="meta" id="aWait"></span></div>
       <div class="btns">
-        <button type="button" class="btn primary" data-step="50" id="stepMain">+50명 입장</button>
+        <button type="button" class="btn primary" data-step="50" id="stepMain">+50</button>
         <button type="button" class="btn" data-step="10">+10</button>
         <button type="button" class="btn" data-step="20">+20</button>
         <button type="button" class="btn" data-step="100">+100</button>
@@ -196,12 +196,12 @@ input[type=number],input[type=text],input[type=password]{border:1px solid var(--
     </div>
 
     <div class="card">
-      <h2>행사 설정</h2>
+      <h2>번호 설정</h2>
       <div class="row">
-        <label for="total">전체 인원(번호표 마지막 번호)
+        <label for="total">마지막 번호(번호표·접수 마지막 번호)
           <input type="number" id="total" min="1" inputmode="numeric" value="1000">
         </label>
-        <label for="step">‘입장’ 버튼 한 번에 올릴 인원
+        <label for="step">초록 버튼 한 번에 올릴 수
           <input type="number" id="step" min="1" inputmode="numeric" value="50">
         </label>
       </div>
@@ -214,6 +214,44 @@ input[type=number],input[type=text],input[type=password]{border:1px solid var(--
         <button type="button" class="btn" id="resetYes">네, 초기화</button>
         <button type="button" class="btn" id="resetNo">취소</button>
       </div>
+    </div>
+
+    <div class="card" id="textCard">
+      <h2>화면 문구 (제목 바꾸기)</h2>
+      <p class="hint" style="margin:0">쓰는 곳에 맞춰 골라 누르거나 직접 고친 뒤 ‘화면에 적용’을 누르세요. 모든 모니터 제목이 바로 바뀝니다.</p>
+      <div class="chips" id="presets">
+        <button type="button" class="chip" data-preset="meal">경로식당 입장</button>
+        <button type="button" class="chip" data-preset="event">행사 식사</button>
+        <button type="button" class="chip" data-preset="desk">접수 창구</button>
+        <button type="button" class="chip" data-preset="counsel">상담 대기</button>
+        <button type="button" class="chip" data-preset="class">프로그램 접수</button>
+      </div>
+      <div class="row">
+        <label for="tTitle">큰 제목 (숫자 위)
+          <input type="text" id="tTitle" maxlength="20" placeholder="예: 접수번호">
+        </label>
+        <label for="tOrg">맨 위 작은 글씨
+          <input type="text" id="tOrg" maxlength="40" placeholder="예: 춘천남부노인복지관 · 접수 안내">
+        </label>
+        <label for="tUnit">숫자 뒤 글자
+          <input type="text" id="tUnit" maxlength="4" placeholder="예: 번">
+        </label>
+      </div>
+      <div class="row">
+        <label for="tNextTag">다음 순서 이름표
+          <input type="text" id="tNextTag" maxlength="12" placeholder="예: 다음 순서">
+        </label>
+        <label for="tNextWhere">다음 순서 안내
+          <input type="text" id="tNextWhere" maxlength="30" placeholder="예: 대기석에서 기다려 주세요">
+        </label>
+        <label for="tNextCount">다음 순서 몇 개 보일지 (0이면 숨김)
+          <input type="number" id="tNextCount" min="0" max="20" inputmode="numeric" placeholder="10">
+        </label>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn primary" id="textBtn">화면에 적용</button>
+      </div>
+      <p class="status" id="textStatus"></p>
     </div>
 
     <div class="card">
@@ -244,9 +282,24 @@ input[type=number],input[type=text],input[type=password]{border:1px solid var(--
   const SUPABASE_KEY = "sb_publishable_YoIzohU1s7wZSh6sXKxq2w_qZ8nd4oZ";
 
   const $ = id => document.getElementById(id);
-  const NEXT_WAIT = 10; /* 다음 순서로 미리 3층에서 기다릴 번호 개수 */
-  const DEF = {current:0,total:1000,step:50,message:"",history:[],updated_at:null};
-  let state = Object.assign({}, DEF), loaded = false, lastShown = null, busy = false, pin = "", pending = null;
+  /* 화면 문구 기본값 (관리 화면 '화면 문구'에서 바꾸면 settings에 저장되어 모든 모니터에 반영) */
+  const TEXT_DEF = { org:"춘천남부노인복지관 · 식사 안내", title:"실시간 입장번호", unit:"번",
+                     nextTag:"다음 순서", nextWhere:"3층에서 기다려 주세요", nextCount:10 };
+  const PRESETS = {
+    meal:    { org:"춘천남부노인복지관 · 경로식당", title:"식당 입장번호", unit:"번", nextTag:"다음 순서", nextWhere:"식당 입구에서 기다려 주세요", nextCount:10 },
+    event:   { org:"춘천남부노인복지관 · 식사 안내", title:"실시간 입장번호", unit:"번", nextTag:"다음 순서", nextWhere:"3층에서 기다려 주세요", nextCount:10 },
+    desk:    { org:"춘천남부노인복지관 · 접수 안내", title:"접수번호", unit:"번", nextTag:"다음 순서", nextWhere:"대기석에서 기다려 주세요", nextCount:5 },
+    counsel: { org:"춘천남부노인복지관 · 상담 안내", title:"상담 순번", unit:"번", nextTag:"다음 순서", nextWhere:"상담실 앞에서 기다려 주세요", nextCount:3 },
+    class:   { org:"춘천남부노인복지관 · 프로그램 접수", title:"수강신청 접수번호", unit:"번", nextTag:"다음 순서", nextWhere:"접수대 옆에서 기다려 주세요", nextCount:5 }
+  };
+  const txt = () => { const o = (state.settings && typeof state.settings === "object") ? state.settings : {}; const t = Object.assign({}, TEXT_DEF);
+    for (const k in TEXT_DEF) if (o[k] !== undefined && o[k] !== null && o[k] !== "") t[k] = o[k];
+    t.nextCount = Math.max(0, Math.min(20, parseInt(t.nextCount, 10) || 0)); if (o.nextCount === 0) t.nextCount = 0; return t; };
+  const DEF = {current:0,total:1000,step:50,message:"",history:[],updated_at:null,settings:null};
+  let state = Object.assign({}, DEF), loaded = false, lastShown = null, busy = false, pin = "", pending = null, textDirty = false;
+  const TF = { org:"tOrg", title:"tTitle", unit:"tUnit", nextTag:"tNextTag", nextWhere:"tNextWhere", nextCount:"tNextCount" };
+  function fillText(t){ for (const k in TF) $(TF[k]).value = t[k]; }
+  function readText(){ const o = {}; for (const k in TF) o[k] = k === "nextCount" ? Math.max(0, Math.min(20, parseInt($(TF[k]).value, 10) || 0)) : $(TF[k]).value.trim(); return o; }
   const ss = { get(k){ try{return sessionStorage.getItem(k)||"";}catch(e){return "";} },
                set(k,v){ try{ v ? sessionStorage.setItem(k,v) : sessionStorage.removeItem(k);}catch(e){} } };
 
@@ -264,13 +317,16 @@ input[type=number],input[type=text],input[type=password]{border:1px solid var(--
   }
 
   function render(){
-    const s = state, cur = +s.current||0, total = +s.total||1000, step = +s.step||50;
+    const s = state, cur = +s.current||0, total = +s.total||1000, step = +s.step||50, T = txt(), NEXT_WAIT = T.nextCount;
     const numEl = $("bNum");
-    numEl.innerHTML = (loaded ? cur : "—") + "<small>번</small>";
+    numEl.textContent = loaded ? cur : "—"; const u = document.createElement("small"); u.textContent = T.unit; numEl.appendChild(u);
+    $("bOrg").textContent = T.org; $("bTitle").textContent = T.title; $("bNextTag").textContent = T.nextTag; $("bNextWhere").textContent = T.nextWhere;
+    $("bNextWhere").hidden = !T.nextWhere; document.title = T.title + " · 순번 안내판";
+    $("aUnit").textContent = T.unit + " 호출 중";
     $("bSub").textContent = !loaded ? "순번 정보를 불러오는 중입니다"
       : cur <= 0 ? "곧 입장을 시작합니다. 번호표를 준비해 주세요"
-      : cur + "번 번호표를 가지신 분은 식당 입구에서 대기해 주세요";
-    if (loaded && cur < total){
+      : cur + T.unit + " 차례입니다";
+    if (loaded && cur < total && NEXT_WAIT > 0){
       const list = $("bNext"); list.textContent = "";
       for (let n = cur+1; n <= Math.min(total, cur+NEXT_WAIT); n++){ const c = document.createElement("span"); c.textContent = n; list.appendChild(c); }
       $("bNextWrap").hidden = false;
@@ -282,18 +338,19 @@ input[type=number],input[type=text],input[type=password]{border:1px solid var(--
 
     $("aNum").textContent = loaded ? (pending !== null ? pending : cur) : "—";
     const shown = pending !== null ? pending : cur;
-    $("aCall").textContent = !loaded ? "" : shown <= 0 ? "아직 호출 전입니다 (안내 화면: 곧 입장을 시작합니다)"
-      : "다음 순서(3층 대기): " + (shown+1) + "~" + Math.min(total, shown+NEXT_WAIT) + "번";
+    $("aCall").textContent = !loaded ? "" : shown <= 0 ? "아직 호출 전입니다"
+      : NEXT_WAIT > 0 && shown < total ? T.nextTag + ": " + (shown+1) + "~" + Math.min(total, shown+NEXT_WAIT) + T.unit : "";
     $("pad").classList.toggle("pending", pending !== null);
     $("pad").disabled = !loaded;
-    $("aWait").textContent = loaded ? "· 남은 대기 " + Math.max(0,total-cur) + "명 / 전체 " + total + "명" : "";
-    $("stepMain").dataset.step = step; $("stepMain").textContent = "+" + step + "명 입장";
+    $("aWait").textContent = loaded ? "· 남은 대기 " + Math.max(0,total-cur) + " / 마지막 번호 " + total : "";
+    $("stepMain").dataset.step = step; $("stepMain").textContent = "+" + step;
+    if (!textDirty) fillText(T);
     if (document.activeElement !== $("total")) $("total").value = total;
     if (document.activeElement !== $("step")) $("step").value = step;
     const h = Array.isArray(s.history) ? s.history : [], log = $("log"); log.textContent = "";
     if (!h.length){ const li=document.createElement("li"); li.textContent="아직 변경 기록이 없습니다."; log.appendChild(li); }
     h.slice().reverse().forEach(e => { const li=document.createElement("li"); li.textContent = fmtTime(e.t) + " · " + e.text; log.appendChild(li); });
-    document.querySelectorAll("#panel button[data-step], #setBtn, #msgBtn, #msgClear, #cfgBtn, #resetBtn").forEach(b => b.disabled = busy || !loaded);
+    document.querySelectorAll("#panel button[data-step], #setBtn, #msgBtn, #msgClear, #cfgBtn, #resetBtn, #textBtn").forEach(b => b.disabled = busy || !loaded);
   }
 
   function apply(row){
@@ -304,8 +361,14 @@ input[type=number],input[type=text],input[type=password]{border:1px solid var(--
     render();
   }
 
-  if (!window.supabase || SUPABASE_URL.indexOf("__") === 0){
+  if (SUPABASE_URL.indexOf("__") === 0){
     setStatus("순번 서버 설정이 비어 있습니다. 담당자에게 알려 주세요.", true); render(); return;
+  }
+  if (!window.supabase){
+    /* 인터넷이 잠깐 끊겨 연결 도구를 못 받았을 때: 기다렸다가 다시 엽니다 */
+    setStatus("인터넷 연결을 기다리는 중… 연결되면 자동으로 다시 엽니다.", true); render();
+    const retry = () => location.reload();
+    window.addEventListener("online", retry); setTimeout(retry, 30000); return;
   }
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false}});
 
@@ -381,7 +444,12 @@ input[type=number],input[type=text],input[type=password]{border:1px solid var(--
   }
   const pad = $("pad");
   pad.addEventListener("click", () => nudge(1));
-  pad.addEventListener("contextmenu", e => { e.preventDefault(); nudge(-1); });
+  /* 길게 누르기(휴대폰·아이패드) = −1 */
+  let lpTimer = null, lpAt = 0;
+  pad.addEventListener("touchstart", () => { clearTimeout(lpTimer); lpTimer = setTimeout(() => { lpAt = Date.now(); nudge(-1); if (navigator.vibrate) navigator.vibrate(30); }, 550); }, {passive:true});
+  ["touchmove","touchcancel"].forEach(ev => pad.addEventListener(ev, () => clearTimeout(lpTimer), {passive:true}));
+  pad.addEventListener("touchend", e => { clearTimeout(lpTimer); if (Date.now() - lpAt < 800) e.preventDefault(); });
+  pad.addEventListener("contextmenu", e => { e.preventDefault(); if (Date.now() - lpAt < 800) return; nudge(-1); });
   pad.addEventListener("keydown", e => {
     if (e.key === "ArrowUp" || e.key === "ArrowRight"){ e.preventDefault(); nudge(1); }
     else if (e.key === "ArrowDown" || e.key === "ArrowLeft"){ e.preventDefault(); nudge(-1); }
@@ -394,6 +462,23 @@ input[type=number],input[type=text],input[type=password]{border:1px solid var(--
   $("cfgBtn").addEventListener("click", () => {
     const t = Math.max(1, Math.round(+$("total").value||1000)), s = Math.max(1, Math.round(+$("step").value||50));
     save({p_total:t, p_step:s}, "설정: 전체 " + t + "명, 버튼 " + s + "명");
+  });
+  Object.values(TF).forEach(id => $(id).addEventListener("input", () => { textDirty = true; }));
+  $("presets").addEventListener("click", e => { const p = PRESETS[e.target.dataset.preset]; if (p){ fillText(p); textDirty = true; $("textStatus").textContent = "‘화면에 적용’을 눌러야 모니터에 반영돼요."; $("textStatus").classList.remove("bad"); } });
+  $("textBtn").addEventListener("click", async () => {
+    if (busy || !pin) return;
+    const o = readText(); busy = true; render();
+    const { data, error } = await sb.rpc("meal_queue_set_settings", { p_pin:pin, p_settings:o });
+    busy = false;
+    if (error){
+      if (/wrong_pin/.test(error.message||"")){ pin=""; ss.set("mq_pin",""); showPanel(false);
+        $("loginStatus").textContent = "비밀번호가 바뀌었습니다. 다시 넣어 주세요."; $("loginStatus").classList.add("bad"); render(); return; }
+      const missing = /meal_queue_set_settings|PGRST202|function/i.test((error.message||"") + (error.code||""));
+      $("textStatus").textContent = missing ? "제목 바꾸기 기능이 아직 서버에 켜져 있지 않아요. 담당자(권용인)에게 알려 주세요." : "저장하지 못했습니다. 인터넷 연결을 확인해 주세요.";
+      $("textStatus").classList.add("bad"); render(); return;
+    }
+    textDirty = false; $("textStatus").textContent = "모든 화면에 적용했어요."; $("textStatus").classList.remove("bad");
+    apply(Array.isArray(data) ? data[0] : data);
   });
   $("resetBtn").addEventListener("click", () => { $("resetConfirm").hidden = false; });
   $("resetNo").addEventListener("click", () => { $("resetConfirm").hidden = true; });
